@@ -1,5 +1,7 @@
 import logging
 
+import allure
+
 LOGGER = logging.getLogger(__name__)
 
 
@@ -16,22 +18,23 @@ class CustomRequester:
     ):
         url = self.base_url + "/" + endpoint.lstrip("/")
         # Bodies, cookies and headers may contain authentication secrets.
-        LOGGER.info("%s %s", method, url)
-        response = self.session.request(
-            method=method,
-            url=url,
-            json=data,
-            params=params,
-            timeout=self.timeout,
-            allow_redirects=False,
-        )
-        LOGGER.info(
-            "HTTP %s; %.3fs",
-            response.status_code,
-            response.elapsed.total_seconds(),
-        )
-        if expected_status is not None:
-            self.check_status(response, expected_status)
+        with allure.step(f"{method} {endpoint}"):
+            LOGGER.info("%s %s", method, url)
+            response = self.session.request(
+                method=method,
+                url=url,
+                json=data,
+                params=params,
+                timeout=self.timeout,
+                allow_redirects=False,
+            )
+            LOGGER.info(
+                "HTTP %s; %.3fs",
+                response.status_code,
+                response.elapsed.total_seconds(),
+            )
+            if expected_status is not None:
+                self.check_status(response, expected_status)
         return response
 
     @staticmethod

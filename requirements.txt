@@ -2,3 +2,6 @@ requests==2.34.2
 pytest==9.2.0
 Faker==40.54.0
 python-dotenv==1.2.4
+allure-pytest==2.16.2
+pydantic==2.14.4
+psycopg[binary]==3.3.10
