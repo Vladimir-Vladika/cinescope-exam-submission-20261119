@@ -38,3 +38,10 @@ class MoviesAPI(CustomRequester):
             f"{self.ENDPOINT}/{movie_id}",
             expected_status=expected_status,
         )
+
+    def delete_own_review(self, movie_id, expected_status=200):
+        return self.send_request(
+            "DELETE",
+            f"{self.ENDPOINT}/{movie_id}/reviews",
+            expected_status=expected_status,
+        )

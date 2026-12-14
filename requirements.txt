@@ -5,3 +5,5 @@ python-dotenv==1.2.4
 allure-pytest==2.16.2
 pydantic==2.14.4
 psycopg[binary]==3.3.10
+playwright==1.66.0
+pytest-playwright==0.10.0
