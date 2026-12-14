@@ -1,22 +1,33 @@
 import math
 
+import allure
 import pytest
 
-pytestmark = [pytest.mark.api, pytest.mark.public]
+from models.movies import MoviesPage
+
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.public,
+    allure.epic("CineScope API"),
+    allure.feature("Публичный Movies API"),
+]
 
 
 @pytest.mark.smoke
-def test_get_movies(api_manager):
-    body = api_manager.movies_api.get_movies({"page": 1, "pageSize": 3}).json()
-    assert isinstance(body["movies"], list)
-    assert body["page"] == 1
-    assert body["pageSize"] == 3
-    assert len(body["movies"]) == min(body["count"], body["pageSize"])
-    assert body["pageCount"] == math.ceil(body["count"] / body["pageSize"])
-    for movie in body["movies"]:
-        assert isinstance(movie["id"], int)
-        assert isinstance(movie["name"], str)
-        assert isinstance(movie["price"], (int, float))
+@pytest.mark.parametrize(
+    "page_size", [1, 3, 20], ids=["min", "regular", "max"]
+)
+@allure.title("Первая страница фильмов с размером {page_size}")
+def test_get_movies(api_manager, page_size):
+    response = api_manager.movies_api.get_movies(
+        {"page": 1, "pageSize": page_size}
+    )
+    with allure.step("Проверить схему списка и пагинацию"):
+        page = MoviesPage.model_validate_json(response.content)
+        assert page.page == 1
+        assert page.page_size == page_size
+        assert len(page.movies) == min(page.count, page.page_size)
+        assert page.page_count == math.ceil(page.count / page.page_size)
 
 
 @pytest.mark.parametrize(
@@ -42,14 +53,17 @@ def test_get_movies(api_manager):
         "sort",
     ],
 )
+@allure.title("Список фильмов отклоняет некорректный параметр: {param_id}")
 def test_invalid_list_parameters(api_manager, params):
     api_manager.movies_api.get_movies(params, expected_status=400)
 
 
+@allure.title("Создание фильма требует авторизации")
 def test_create_requires_authentication(api_manager, movie_data):
     api_manager.movies_api.create_movie(movie_data, expected_status=401)
 
 
+@allure.title("Фильтр по цене отклоняет равные границы")
 def test_equal_price_bounds_rejected(api_manager):
     body = api_manager.movies_api.get_movies(
         {"minPrice": 500, "maxPrice": 500}, expected_status=400

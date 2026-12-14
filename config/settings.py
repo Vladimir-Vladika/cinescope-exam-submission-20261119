@@ -15,6 +15,7 @@ class Settings:
     admin_email: str = field(repr=False)
     admin_password: str = field(repr=False)
     admin_token: str = field(repr=False)
+    db_dsn: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls):
@@ -33,4 +34,5 @@ class Settings:
             admin_email=os.getenv("ADMIN_EMAIL", ""),
             admin_password=os.getenv("ADMIN_PASSWORD", ""),
             admin_token=os.getenv("ADMIN_TOKEN", ""),
+            db_dsn=os.getenv("CINESCOPE_DB_DSN", ""),
         )

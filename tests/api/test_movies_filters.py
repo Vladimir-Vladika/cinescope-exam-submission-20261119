@@ -1,8 +1,17 @@
+import allure
 import pytest
 
-pytestmark = [pytest.mark.api, pytest.mark.admin]
+from models.movies import MoviesPage
+
+pytestmark = [
+    pytest.mark.api,
+    pytest.mark.admin,
+    allure.epic("CineScope API"),
+    allure.feature("Фильтрация фильмов"),
+]
 
 
+@allure.title("Фильтр включает обе границы диапазона цен")
 def test_filter_by_price(api_manager, generator, genre_id, tracked_create):
     lower, upper = 350, 650
     prices = sorted({lower - 1, lower, (lower + upper) // 2, upper, upper + 1})
@@ -25,16 +34,20 @@ def test_filter_by_price(api_manager, generator, genre_id, tracked_create):
     seen = set()
     page = 1
     while True:
-        body = api_manager.movies_api.get_movies(
-            {**params, "page": page}
-        ).json()
-        for movie in body["movies"]:
-            assert lower <= movie["price"] <= upper
-            assert movie["location"] == "MSK"
-            assert movie["published"] is True
-            assert movie["genreId"] == genre_id
-            seen.add(movie["id"])
-        if page >= body["pageCount"]:
+        response = api_manager.movies_api.get_movies({**params, "page": page})
+        with allure.step(f"Проверить схему и фильтры страницы {page}"):
+            body = MoviesPage.model_validate_json(response.content)
+            assert body.page == page
+            assert body.page_size == params["pageSize"]
+            for movie in body.movies:
+                assert lower <= movie.price <= upper
+                assert movie.location == "MSK"
+                assert movie.published is True
+                assert movie.genre_id == genre_id
+                if movie.id in owned:
+                    assert movie.rating == 0
+                seen.add(movie.id)
+        if page >= body.page_count:
             break
         page += 1
         assert page <= 1000, "Unexpectedly large dataset; stop pagination"
