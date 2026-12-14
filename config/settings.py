@@ -16,6 +16,9 @@ class Settings:
     admin_password: str = field(repr=False)
     admin_token: str = field(repr=False)
     db_dsn: str = field(default="", repr=False)
+    ui_url: str = "https://dev-cinescope.coconutqa.ru"
+    ui_email: str = field(default="", repr=False)
+    ui_password: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls):
@@ -35,4 +38,9 @@ class Settings:
             admin_password=os.getenv("ADMIN_PASSWORD", ""),
             admin_token=os.getenv("ADMIN_TOKEN", ""),
             db_dsn=os.getenv("CINESCOPE_DB_DSN", ""),
+            ui_url=os.getenv(
+                "UI_BASE_URL", "https://dev-cinescope.coconutqa.ru"
+            ),
+            ui_email=os.getenv("UI_EMAIL", ""),
+            ui_password=os.getenv("UI_PASSWORD", ""),
         )
