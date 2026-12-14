@@ -11,9 +11,8 @@ def test_get_movies(api_manager):
     assert isinstance(body["movies"], list)
     assert body["page"] == 1
     assert body["pageSize"] == 3
-    assert 0 <= len(body["movies"]) <= 3
-    assert body["count"] >= len(body["movies"])
-    assert body["pageCount"] == math.ceil(body["count"] / 3)
+    assert len(body["movies"]) == min(body["count"], body["pageSize"])
+    assert body["pageCount"] == math.ceil(body["count"] / body["pageSize"])
     for movie in body["movies"]:
         assert isinstance(movie["id"], int)
         assert isinstance(movie["name"], str)

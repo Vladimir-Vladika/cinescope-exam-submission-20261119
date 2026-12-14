@@ -54,12 +54,17 @@ def generator():
 
 
 @pytest.fixture
-def genre_id(api_manager):
+def genre(api_manager):
     genres = api_manager.genres_api.get_genres().json()
     assert isinstance(genres, list) and genres, (
         "The test environment needs at least one genre"
     )
-    return genres[0]["id"]
+    return genres[0]
+
+
+@pytest.fixture
+def genre_id(genre):
+    return genre["id"]
 
 
 @pytest.fixture
@@ -106,3 +111,10 @@ def tracked_create(admin_api):
 def created_movie(tracked_create, movie_data):
     movie = tracked_create(movie_data).json()
     return {"id": movie["id"], "data": movie_data, "response": movie}
+
+
+@pytest.fixture
+def deleted_movie_id(admin_api, created_movie):
+    movie_id = created_movie["id"]
+    admin_api.movies_api.delete_movie(movie_id)
+    return movie_id
